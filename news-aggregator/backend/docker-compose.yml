@@ -1,0 +1,29 @@
+
+version: '3.8'
+services:
+  backend:
+    build: .
+    ports:
+      - "${PORT:-5000}:${PORT:-5000}"
+    environment:
+      - PORT=${PORT:-5000}
+      - MONGO_URI=mongodb://${MONGO_USER:-root}:${MONGO_PASSWORD:-example}@mongo:27017/newsdb?authSource=admin
+      - NEWS_API_KEY=${NEWS_API_KEY}
+    depends_on:
+      - mongo
+    volumes:
+      - ./:/app
+      - /app/node_modules
+
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER:-root}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD:-example}
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mongodb_data:
